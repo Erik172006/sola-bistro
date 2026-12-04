@@ -348,11 +348,12 @@ h2 em, h1 em { font-style: italic; color: var(--wine-2); font-weight: 500; }
 }
 @media (max-width: 860px) {
   .burger { display: block; }
-  .nav-links { position: fixed; inset: 0; background: rgba(20,13,11,.98); flex-direction: column; justify-content: center; gap: 26px; transform: translateY(-100%); transition: transform .55s var(--ease); z-index: -1; }
+  .nav-links { position: fixed; inset: 0; height: 100vh; height: 100dvh; background: rgba(20,13,11,.98); flex-direction: column; justify-content: center; gap: 26px; transform: translateY(-100%); visibility: hidden; transition: transform .55s var(--ease), visibility 0s .55s; z-index: -1; overflow-y: auto; }
+  .nav.solid { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(27, 19, 16, .97); }
   .nav-links a { font-family: var(--serif); font-size: 2rem; letter-spacing: 0; font-weight: 500; }
   .nav-links a.btn { font-family: var(--sans); font-size: .85rem; margin-top: 10px; letter-spacing: .14em; }
-  .nav.open .nav-links { transform: none; }
-  .nav.open { background: transparent; box-shadow: none; backdrop-filter: none; }
+  .nav.open .nav-links { transform: none; visibility: visible; transition: transform .55s var(--ease), visibility 0s; }
+  .nav.open, .nav.open.solid { background: transparent; box-shadow: none; backdrop-filter: none; }
 }
 @media (max-width: 600px) {
   .wrap { width: calc(100% - 32px); }
@@ -404,3 +405,24 @@ h2 em, h1 em { font-style: italic; color: var(--wine-2); font-weight: 500; }
 .mi-img { width: 96px; height: 96px; }
 @media (max-width: 980px) { .glance-grid, .exp-grid { grid-template-columns: repeat(2, 1fr); } .faq-wrap { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .glance-grid, .exp-grid { grid-template-columns: 1fr; } .mi-img { width: 80px; height: 80px; } }
+
+/* ---------- Mobile polish ---------- */
+@media (max-width: 600px) {
+  .section { padding: 56px 0; }
+  .sec-head { margin-bottom: 28px; }
+  .menu-cat-head { flex-direction: column; gap: 2px; }
+  .menu-cat-head h3 { font-size: 1.9rem; }
+  .menu-notes { flex-direction: column; align-items: flex-start; gap: 6px; justify-content: flex-start; }
+  .sig-rail { grid-auto-columns: 82%; }
+  .sig-card { min-height: 0; padding: 24px 22px; }
+  .sig-card h3 { margin: 10px 0 6px; font-size: 1.5rem; }
+  .sig-card.has-img { padding: 0; }
+  .mi { gap: 12px; }
+  .mi-img { width: 72px; height: 72px; }
+  .mi-top { gap: 8px; }
+  .gl-card { padding: 22px 20px; }
+  .exp-card { padding: 24px 22px; }
+  .faq-list summary { font-size: 1.2rem; }
+  .btn { padding-left: 24px; padding-right: 24px; }
+  .hero-ui { gap: 10px; }
+}
