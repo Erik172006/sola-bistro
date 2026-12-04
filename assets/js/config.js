@@ -8,6 +8,6 @@
    Leave both empty to show the built-in demo content.
    ================================================================ */
 window.SOLA_CONFIG = {
-  SUPABASE_URL: "https://vnmhzewtkdmbohodwyuv.supabase.co/rest/v1/",
+  SUPABASE_URL: "https://vnmhzewtkdmbohodwyuv.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_LqabZ8aSk-L96qj_yggbEA_hdPFOjMO",
 };
