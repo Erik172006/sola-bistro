@@ -93,6 +93,35 @@
       S.award && `<a class="rc" href="${esc(safeUrl(S.tripadvisor_url))}" target="_blank" rel="noopener"><div class="rc-award">${esc(S.award)}</div><div class="rc-stars">✦ ✦ ✦</div><div class="rc-src">TripAdvisor</div><div class="rc-count">Read reviews</div></a>`,
     ].filter(Boolean).join("");
     $("#heroBadges").innerHTML = S.google_rating ? `<span class="chip"><b>★ ${esc(S.google_rating)}</b> ${esc(S.google_reviews)} Google reviews</span><span class="chip">${esc(lines(S.hours)[0] || "")}</span>` : "";
+
+    // At a glance
+    const hl = lines(S.hours);
+    $("#glanceGrid").innerHTML = [
+      ["Hours", hl.map((h) => esc(h)).join("<br>"), "#visit", "See all details"],
+      ["Find us", esc(S.address), safeUrl(S.maps_link || "https://maps.google.com/?q=" + encodeURIComponent(S.address)), "Get directions"],
+      ["Reservations", `Call <b>${esc(S.phone)}</b> or request a table online.`, "#reserve", "Request a table"],
+      ["Good to know", lines(S.features).map((f) => esc(f)).join(" · ") + (S.price_range ? `<br>${esc(S.price_range)}` : ""), "#faq", "Read the FAQ"],
+    ].map(([t, b, href, cta]) => `<a class="gl-card" href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ""}><h3>${t}</h3><p>${b}</p><span>${cta} →</span></a>`).join("");
+
+    // Experience
+    $("#expGrid").innerHTML = [
+      ["01", "Made in house", "House-made burrata, cured pancetta and a pâté of the week — we make what we can ourselves."],
+      ["02", "A wine bar at heart", "A wine list chosen to make every plate better. Ask your server for a pairing."],
+      ["03", "Four kitchens, one table", "French, Italian, Greek and Armenian classics, from moules marinières to pork khorovats."],
+      ["04", "Patio, music & family", "Outdoor seating, live music, high chairs and a children's menu. Date night or the whole family."],
+    ].map(([n, t, b]) => `<article class="exp-card"><span>${n}</span><h3>${esc(t)}</h3><p>${esc(b)}</p></article>`).join("");
+
+    // FAQ
+    const faq = [
+      ["Do I need a reservation?", S.reservation_note || "Reservations are recommended. Call us or send a request online."],
+      ["What are your hours?", hl.join(" · ")],
+      ["Do you have a children's menu?", "Yes. High chairs and a children's menu are available."],
+      ["Do you have vegetarian or vegan options?", "Yes. Look for the vegetarian and vegan labels on the menu, and ask your server about changes."],
+      ["Is there outdoor seating and live music?", "Yes. We have outdoor seating and live music on select nights. Call or follow us on Facebook for the lineup."],
+      ["Are there any extra charges for groups?", lines(S.menu_notes).filter((n) => !/children/i.test(n)).join(" ") || "Please call us for large parties."],
+      ["Can you host a private party?", "Yes. We host birthdays, rehearsal dinners and group dinners. Call " + S.phone + " to plan your menu."],
+    ].filter((x) => x[1]);
+    $("#faqList").innerHTML = faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
   }
 
   /* ---------------- Hero slider ---------------- */
@@ -160,7 +189,7 @@
       .concat(visibleCats.map((c) => `<button class="tab" data-c="${c.id}" role="tab">${esc(c.name)}</button>`)).join("");
     const item = (i) => `
       <article class="mi${i.image_url ? "" : " no-img"}${i.available === false ? " sold" : ""}">
-        ${i.image_url ? `<img class="mi-img" src="${esc(i.image_url)}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove();this.parentNode.classList.add('no-img')">` : ""}
+        ${i.image_url ? `<img class="mi-img" src="${esc(i.image_url)}" alt="${esc(i.name)}" loading="lazy" onerror="this.parentNode.classList.add('no-img');this.remove()">` : ""}
         <div>
           <div class="mi-top"><span class="mi-name">${esc(i.name)}</span><span class="mi-dots"></span><span class="mi-price">${i.available === false ? "Sold out" : money(i.price)}</span></div>
           ${i.description ? `<p class="mi-desc">${esc(i.description)}</p>` : ""}

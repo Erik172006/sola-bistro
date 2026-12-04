@@ -90,8 +90,8 @@ window.SOLA_DEFAULT = {
 
   items: [
     { cat: "soups", name: "Soup of the Day", description: "Ask your server for today's soup.", price: 8 },
-    { cat: "soups", name: "House Salad", description: "Organic super greens, red onion, cherry tomatoes, crème fraîche blue cheese vinaigrette, pine nuts.", price: 10, tags: ["vegetarian"] },
-    { cat: "soups", name: "Gaya's Salad", description: "Organic super greens, bell peppers, tomatoes, Spanish onion, avocado, cilantro, lemon juice, EVOO.", price: 11, tags: ["vegan"] },
+    { cat: "soups", name: "House Salad", image_url: U("photo-1540189549336-e6e99c3679fe", 400), description: "Organic super greens, red onion, cherry tomatoes, crème fraîche blue cheese vinaigrette, pine nuts.", price: 10, tags: ["vegetarian"] },
+    { cat: "soups", name: "Gaya's Salad", image_url: U("photo-1540189549336-e6e99c3679fe", 400), description: "Organic super greens, bell peppers, tomatoes, Spanish onion, avocado, cilantro, lemon juice, EVOO.", price: 11, tags: ["vegan"] },
 
     { cat: "starters", name: "Shrimp & Polenta", description: "Parmesan and spinach polenta, chili-garlic butter.", price: 18 },
     { cat: "starters", name: "Moules Marinières", description: "Mussels, shallots, garlic, white wine, crème fraîche, herbs.", price: 19 },
@@ -102,13 +102,13 @@ window.SOLA_DEFAULT = {
     { cat: "starters", name: "Sola Wings", description: "Crispy baked, pineapple, Sriracha, blue cheese crumbles.", price: 15 },
     { cat: "starters", name: "Pâté", description: "Ask your server for the pâté of the week.", price: 16, tags: ["house-made"] },
 
-    { cat: "mains", name: "Sterling's Rib Eye", description: "16 oz. Certified Angus Beef, Maker's Mark au poivre sauce, black peppercorns, roasted vegetables.", price: 49, tags: ["signature"] },
-    { cat: "mains", name: "Bucatini alla Carbonara", description: "House-cured pancetta, egg yolk, Pecorino Romano, black pepper.", price: 24 },
+    { cat: "mains", name: "Sterling's Rib Eye", image_url: U("photo-1544025162-d76694265947", 400), description: "16 oz. Certified Angus Beef, Maker's Mark au poivre sauce, black peppercorns, roasted vegetables.", price: 49, tags: ["signature"] },
+    { cat: "mains", name: "Bucatini alla Carbonara", image_url: U("photo-1473093295043-cdd812d0e601", 400), description: "House-cured pancetta, egg yolk, Pecorino Romano, black pepper.", price: 24 },
     { cat: "mains", name: "Cast Iron Chicken", description: "Half chicken roasted, charred lemon, salsa verde, rosemary fingerling potatoes.", price: 27 },
     { cat: "mains", name: "Lapin à la Moutarde", description: "Rabbit, shallots, garlic, white wine, Dijon and stone-ground mustards, cream, rosemary fingerling potatoes.", price: 29 },
     { cat: "mains", name: "Pork Khorovats", description: "Armenian-style marinated and grilled Duroc pork shoulder, thin-sliced onions, cilantro, pomegranate, fire-roasted eggplant salad.", price: 28, tags: ["signature"] },
     { cat: "mains", name: "Grouper Mykonos", description: "Pan-seared, tomatoes, feta, garlic-sautéed spinach, risotto.", price: 36 },
-    { cat: "mains", name: "Filet Mignon", description: "8 oz., grilled to temperature, mushroom blue cheese sauce, rosemary fingerling potatoes.", price: 44 },
+    { cat: "mains", name: "Filet Mignon", image_url: U("photo-1544025162-d76694265947", 400), description: "8 oz., grilled to temperature, mushroom blue cheese sauce, rosemary fingerling potatoes.", price: 44 },
 
     { cat: "board", name: "Choice of Two", description: "", price: 18 },
     { cat: "board", name: "Choice of Three", description: "", price: 21 },

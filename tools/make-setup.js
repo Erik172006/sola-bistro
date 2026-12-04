@@ -25,7 +25,7 @@ s += `  if not exists (select 1 from public.menu_categories) then\n`;
 D.categories.forEach((c) => {
   s += `    insert into public.menu_categories(name, description, sort) values (${q(c.name)}, ${q(c.description)}, ${c.sort}) returning id into c;\n`;
   D.items.filter((i) => i.cat === c.key).forEach((i, n) => {
-    s += `    insert into public.menu_items(category_id, name, description, price, tags, sort) values (c, ${q(i.name)}, ${q(i.description)}, ${i.price ?? "null"}, ${arr(i.tags)}, ${n + 1});\n`;
+    s += `    insert into public.menu_items(category_id, name, description, price, tags, sort, image_url) values (c, ${q(i.name)}, ${q(i.description)}, ${i.price ?? "null"}, ${arr(i.tags)}, ${n + 1}, ${q(i.image_url || "")});\n`;
   });
 });
 s += `  end if;\n\n`;
