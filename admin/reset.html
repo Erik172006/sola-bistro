@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Reset password · Sola Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div id="root"><div class="spinner"></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (async () => {
+    const { sb, configured, $, nice, notConfiguredHTML } = window.SolaAdmin;
+    const root = $("#root");
+    if (!configured || !sb) { root.innerHTML = notConfiguredHTML(); return; }
+    const shell = (inner) => root.innerHTML = `<div class="auth"><div class="auth-card">
+      <div class="auth-brand"><div class="mark">Sola</div><div class="sub">Bistro &amp; Wine Bar · Admin</div></div>${inner}</div></div>`;
+
+    // The email link logs the user in for a short time (supabase-js reads it from the URL).
+    await new Promise((r) => setTimeout(r, 400));
+    const { data } = await sb.auth.getSession();
+    if (!data.session) {
+      shell(`<h1>Link expired</h1><p class="hint">This reset link is invalid or has expired. Request a new one from the login page.</p><a class="btn block" href="./">Go to login</a>`);
+      return;
+    }
+    shell(`<h1>Choose a new password</h1><p class="hint">For ${data.session.user.email}</p>
+      <form id="f">
+        <label class="field"><span>New password</span><input name="p1" type="password" minlength="8" required autocomplete="new-password" /></label>
+        <label class="field"><span>Repeat new password</span><input name="p2" type="password" minlength="8" required autocomplete="new-password" /></label>
+        <button class="btn primary block" id="b">Save new password</button><p class="msg err" id="m"></p>
+      </form>`);
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target, m = $("#m");
+      if (f.p1.value.length < 8) { m.textContent = "Use at least 8 characters."; return; }
+      if (f.p1.value !== f.p2.value) { m.textContent = "The passwords don't match."; return; }
+      $("#b").disabled = true;
+      const { error } = await sb.auth.updateUser({ password: f.p1.value });
+      if (error) { m.textContent = nice(error); $("#b").disabled = false; return; }
+      shell(`<h1>Password updated ✓</h1><p class="hint">You're all set.</p><a class="btn primary block" href="./">Open the admin panel</a>`);
+    };
+  })();
+  </script>
+</body>
+</html>

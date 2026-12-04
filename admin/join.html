@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Join Sola Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div id="root"><div class="spinner"></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="common.js"></script>
+  <script>
+  /* Invite page:  join.html?invite=TOKEN  → create account + password → join the team
+     Setup page:   join.html?setup=1       → create the very first (Owner) account   */
+  (async () => {
+    const { sb, configured, $, esc, nice, notConfiguredHTML } = window.SolaAdmin;
+    const root = $("#root");
+    if (!configured || !sb) { root.innerHTML = notConfiguredHTML(); return; }
+
+    const params = new URLSearchParams(location.search);
+    const token = params.get("invite") || "";
+    const setup = params.get("setup") === "1";
+    const KEY = "sola_pending_invite";
+    try { if (token) localStorage.setItem(KEY, token); } catch {}
+
+    const shell = (inner) => root.innerHTML = `<div class="auth"><div class="auth-card">
+      <div class="auth-brand"><div class="mark">Sola</div><div class="sub">Bistro &amp; Wine Bar · Admin</div></div>${inner}</div></div>`;
+
+    const fail = (title, text) => shell(`<h1>${esc(title)}</h1><p class="hint">${esc(text)}</p><a class="btn block" href="./">Go to staff login</a>`);
+
+    // ----- what are we doing? -----
+    let role = "owner", lockedEmail = "";
+    if (setup) {
+      const { data } = await sb.rpc("setup_needed");
+      if (data !== true) return fail("Setup is already done", "The owner account already exists. Ask the owner for an invite link.");
+    } else if (token) {
+      const { data, error } = await sb.rpc("invite_info", { p_token: token });
+      if (error) return fail("Something went wrong", nice(error));
+      const info = data && data[0];
+      if (!info || !info.valid) return fail("Invite link problem", info ? info.reason : "This invite link is not valid.");
+      role = info.role; lockedEmail = info.email || "";
+    } else {
+      return fail("Missing invite", "Open the full invite link you received.");
+    }
+
+    async function finish(name) {
+      const { error } = setup
+        ? await sb.rpc("claim_owner", { p_name: name || "" })
+        : await sb.rpc("accept_invite", { p_token: token, p_name: name || "" });
+      if (error) throw error;
+      try { localStorage.removeItem(KEY); } catch {}
+      shell(`<h1>Welcome to the team! 🎉</h1><p class="hint">You now have <b>${esc(role)}</b> access to the Sola admin panel.</p><a class="btn primary block" href="./">Open the admin panel →</a>`);
+      setTimeout(() => (location.href = "./"), 2200);
+    }
+
+    // already logged in? just join.
+    const { data: s } = await sb.auth.getSession();
+    if (s.session) {
+      shell(`<h1>${setup ? "Become the owner" : "Join the team"}</h1>
+        <p class="hint">Signed in as <b>${esc(s.session.user.email)}</b>.<br>You're joining as <b>${esc(role)}</b>.</p>
+        <label class="field"><span>Your name</span><input id="nm" placeholder="e.g. Maria" /></label>
+        <button class="btn primary block" id="go">${setup ? "Create owner account" : "Accept invite"}</button><p class="msg err" id="m"></p>
+        <div class="auth-links"><a id="other">Use a different account</a></div>`);
+      $("#go").onclick = async () => { $("#go").disabled = true; try { await finish($("#nm").value.trim()); } catch (e) { $("#m").textContent = nice(e); $("#go").disabled = false; } };
+      $("#other").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+      return;
+    }
+
+    function signupForm() {
+      shell(`<h1>${setup ? "Create the owner account" : "You're invited!"}</h1>
+        <p class="hint">${setup ? "This first account controls everything, including who else can log in." : `Create your password to join the Sola admin team as <b>${esc(role)}</b>.`}</p>
+        <form id="f">
+          <label class="field"><span>Your name</span><input name="name" required autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="username" value="${esc(lockedEmail)}" ${lockedEmail ? "readonly" : ""} /></label>
+          <label class="field"><span>Create a password</span><input name="p1" type="password" required minlength="8" autocomplete="new-password" /><small>At least 8 characters.</small></label>
+          <label class="field"><span>Repeat password</span><input name="p2" type="password" required minlength="8" autocomplete="new-password" /></label>
+          <button class="btn primary block" id="b">Create account</button>
+          <p class="msg err" id="m"></p>
+        </form>
+        <div class="auth-links"><a id="have">I already have an account</a></div>`);
+      $("#have").onclick = loginForm;
+      $("#f").onsubmit = async (e) => {
+        e.preventDefault(); const f = e.target, m = $("#m");
+        if (!f.name.value.trim()) { m.textContent = "Please enter your name."; return; }
+        if (f.p1.value.length < 8) { m.textContent = "Password must be at least 8 characters."; return; }
+        if (f.p1.value !== f.p2.value) { m.textContent = "The passwords don't match."; return; }
+        $("#b").disabled = true; $("#b").textContent = "Creating…"; m.textContent = "";
+        const { data, error } = await sb.auth.signUp({ email: f.email.value.trim(), password: f.p1.value, options: { data: { full_name: f.name.value.trim() }, emailRedirectTo: location.href } });
+        if (error) { m.textContent = nice(error); $("#b").disabled = false; $("#b").textContent = "Create account"; return; }
+        if (!data.session) {
+          // Email confirmation is ON in Supabase → user must confirm first, then come back to this same link.
+          shell(`<h1>Check your email ✉️</h1><p class="hint">We sent a confirmation link to <b>${esc(f.email.value.trim())}</b>.<br><br>Click it, then open <b>this same invite link</b> again and choose “I already have an account”.</p><a class="btn block" href="${esc(location.href)}">Back to the invite</a>`);
+          return;
+        }
+        try { await finish(f.name.value.trim()); } catch (err) { m.textContent = nice(err); $("#b").disabled = false; $("#b").textContent = "Create account"; }
+      };
+    }
+
+    function loginForm() {
+      shell(`<h1>Log in to accept</h1><p class="hint">Use your existing account to join as <b>${esc(role)}</b>.</p>
+        <form id="f">
+          <label class="field"><span>Email</span><input name="email" type="email" required value="${esc(lockedEmail)}" autocomplete="username" /></label>
+          <label class="field"><span>Password</span><input name="p" type="password" required autocomplete="current-password" /></label>
+          <button class="btn primary block" id="b">Log in &amp; join</button><p class="msg err" id="m"></p>
+        </form><div class="auth-links"><a id="new">Create a new account instead</a></div>`);
+      $("#new").onclick = signupForm;
+      $("#f").onsubmit = async (e) => {
+        e.preventDefault(); const f = e.target; $("#b").disabled = true;
+        const { data, error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.p.value });
+        if (error) { $("#m").textContent = nice(error); $("#b").disabled = false; return; }
+        try { await finish(data.user.user_metadata?.full_name || ""); } catch (err) { $("#m").textContent = nice(err); $("#b").disabled = false; }
+      };
+    }
+
+    signupForm();
+  })();
+  </script>
+</body>
+</html>

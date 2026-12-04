@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sola Bistro & Wine Bar — St. Pete Beach, FL</title>
+  <meta name="description" content="Sola Bistro & Wine Bar — European-inspired bistro and wine bar at 6700 Gulf Blvd, St. Pete Beach, FL. Dinner Monday–Saturday 5–10 PM. Reservations 727-360-7500." />
+  <meta property="og:title" content="Sola Bistro & Wine Bar" />
+  <meta property="og:description" content="Delicious Food. Great Wine. — St. Pete Beach, Florida." />
+  <meta property="og:type" content="restaurant" />
+  <meta name="theme-color" content="#1b1310" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b1a2c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23f3e9dc' font-style='italic'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Restaurant","name":"Sola Bistro & Wine Bar","address":{"@type":"PostalAddress","streetAddress":"6700 Gulf Blvd","addressLocality":"St Pete Beach","addressRegion":"FL","postalCode":"33706","addressCountry":"US"},"telephone":"+1-727-360-7500","priceRange":"$$$","servesCuisine":["European","Mediterranean","Wine bar"],"openingHours":"Mo-Sa 17:00-22:00","acceptsReservations":"True"}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="announce" id="announce" hidden>
+    <span id="announceText"></span>
+    <button class="announce-x" aria-label="Close announcement" id="announceClose">×</button>
+  </div>
+
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand" aria-label="Sola Bistro home">
+        <span class="brand-mark">Sola</span>
+        <span class="brand-sub">Bistro &amp; Wine Bar</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main">
+        <a href="#menu">Menu</a>
+        <a href="#about">Our Story</a>
+        <a href="#events">Events</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#visit">Visit</a>
+        <a href="#reserve" class="btn btn-sm btn-gold nav-cta">Reserve</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO SLIDER -->
+    <section class="hero" id="top" aria-roledescription="carousel" aria-label="Highlights">
+      <div class="slides" id="slides"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-ui">
+        <div class="hero-controls">
+          <button class="arrow" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="dots" id="dots" role="tablist"></div>
+          <button class="arrow" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="hero-badges" id="heroBadges"></div>
+      </div>
+      <a href="#menu" class="scroll-hint" aria-label="Scroll to menu"><span></span></a>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marquee"></div>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+      <div class="wrap about-grid">
+        <div class="about-media reveal">
+          <div class="frame frame-a"><img id="aboutImg1" alt="Dining at Sola" loading="lazy" /></div>
+          <div class="frame frame-b"><img id="aboutImg2" alt="Wine at Sola" loading="lazy" /></div>
+          <div class="seal" id="seal"></div>
+        </div>
+        <div class="about-copy reveal">
+          <p class="eyebrow">Our story</p>
+          <h2 id="aboutTitle"></h2>
+          <div class="prose" id="aboutText"></div>
+          <ul class="features" id="features"></ul>
+          <div class="stats" id="stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section class="section menu-sec" id="menu">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">Dinner menu</p>
+          <h2>Seasonal plates, <em>made to share</em></h2>
+          <p class="lede">French, Italian, Greek and Armenian classics — cooked with care and paired with wine.</p>
+        </div>
+        <div class="menu-bar reveal">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Menu categories"></div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="menuSearch" type="search" placeholder="Search the menu" aria-label="Search the menu" />
+          </label>
+        </div>
+        <div id="menuBody" class="menu-body"></div>
+        <ul class="menu-notes" id="menuNotes"></ul>
+      </div>
+    </section>
+
+    <!-- SIGNATURES -->
+    <section class="section sig" id="signatures">
+      <div class="wrap">
+        <div class="sec-head left reveal">
+          <p class="eyebrow light">Chef's favorites</p>
+          <h2>Plates our regulars <em>come back for</em></h2>
+        </div>
+        <div class="sig-rail" id="sigRail"></div>
+      </div>
+    </section>
+
+    <!-- WINE BAND -->
+    <section class="band" id="wine">
+      <div class="band-bg" id="bandBg"></div>
+      <div class="band-inner reveal">
+        <p class="eyebrow light">The wine bar</p>
+        <h2>Pull up a stool.<br /><em>We'll pour something wonderful.</em></h2>
+        <p>Old-world bottles, easy-going reds for the patio, and a glass to match every plate. Ask your server for a pairing.</p>
+        <a href="#reserve" class="btn btn-light">Book your evening</a>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section class="section" id="events">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">What's on</p>
+          <h2>Events &amp; <em>evenings</em></h2>
+        </div>
+        <div class="events" id="eventsList"></div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="section gallery-sec" id="gallery">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">Gallery</p>
+          <h2>A look <em>inside</em></h2>
+        </div>
+        <div class="gallery" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="section reviews" id="reviews">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">Loved on the beach</p>
+          <h2>What guests <em>are saying</em></h2>
+        </div>
+        <div class="rating-cards reveal" id="ratingCards"></div>
+        <p class="press reveal">As featured in
+          <a href="http://www.cltampa.com/food-drink/restaurant-reviews/article/20781548/restaurant-review-next-stop-europe-at-sola-bistro" target="_blank" rel="noopener">Creative Loafing</a>
+          and
+          <a href="http://pigletparade.blogspot.com/2016/05/a-new-kid-on-block-sola-bistro.html?m=1" target="_blank" rel="noopener">The Piglet Parade</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- RESERVE -->
+    <section class="section reserve" id="reserve">
+      <div class="wrap reserve-grid">
+        <div class="reserve-copy reveal">
+          <p class="eyebrow light">Reservations</p>
+          <h2>Save your <em>table</em></h2>
+          <p id="resNote"></p>
+          <a class="phone-big" id="phoneBig" href="#"></a>
+          <div class="hours-mini" id="hoursMini"></div>
+        </div>
+        <form class="res-form reveal" id="resForm" novalidate>
+          <div class="row2">
+            <label>Name<input name="name" required maxlength="120" autocomplete="name" /></label>
+            <label>Phone<input name="phone" required maxlength="40" type="tel" autocomplete="tel" /></label>
+          </div>
+          <label>Email<input name="email" type="email" maxlength="200" autocomplete="email" /></label>
+          <div class="row3">
+            <label>Date<input name="res_date" type="date" required /></label>
+            <label>Time
+              <select name="res_time" required id="resTime"></select>
+            </label>
+            <label>Guests
+              <select name="guests" required id="resGuests"></select>
+            </label>
+          </div>
+          <label>Notes <span class="opt">(optional)</span><textarea name="notes" rows="3" maxlength="1000" placeholder="Celebration, allergies, patio request…"></textarea></label>
+          <button class="btn btn-gold btn-block" type="submit" id="resBtn">Request reservation</button>
+          <p class="form-msg" id="resMsg" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section class="section visit" id="visit">
+      <div class="wrap visit-grid">
+        <div class="visit-info reveal">
+          <p class="eyebrow">Visit us</p>
+          <h2>On Gulf Boulevard, <em>steps from the sand</em></h2>
+          <dl class="info">
+            <div><dt>Address</dt><dd><a id="addr" target="_blank" rel="noopener"></a></dd></div>
+            <div><dt>Hours</dt><dd id="hours"></dd></div>
+            <div><dt>Phone</dt><dd><a id="phone"></a></dd></div>
+            <div><dt>Email</dt><dd><a id="email"></a></dd></div>
+            <div><dt>Price</dt><dd id="price"></dd></div>
+          </dl>
+          <div class="socials" id="socials"></div>
+        </div>
+        <div class="map reveal"><iframe id="map" title="Map to Sola Bistro" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand brand-foot"><span class="brand-mark">Sola</span><span class="brand-sub">Bistro &amp; Wine Bar</span></div>
+        <p class="muted" id="footAddr"></p>
+      </div>
+      <form class="news" id="newsForm">
+        <p class="news-title">Join our mailing list</p>
+        <p class="muted">Special offers and invites to events at Sola.</p>
+        <div class="news-row">
+          <input type="email" name="email" required placeholder="Your email" aria-label="Email address" maxlength="200" />
+          <button class="btn btn-gold btn-sm" type="submit">Subscribe</button>
+        </div>
+        <p class="form-msg" id="newsMsg" role="status"></p>
+      </form>
+    </div>
+    <div class="wrap foot-bottom">
+      <span>© <span id="year"></span> Sola Bistro &amp; Wine Bar</span>
+      <a href="admin/" class="admin-link">Staff login</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-x" id="lbClose" aria-label="Close">×</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">‹</button>
+    <figure><img id="lbImg" alt="" /><figcaption id="lbCap"></figcaption></figure>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next">›</button>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>
