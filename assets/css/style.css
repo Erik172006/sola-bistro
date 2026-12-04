@@ -348,12 +348,13 @@ h2 em, h1 em { font-style: italic; color: var(--wine-2); font-weight: 500; }
 }
 @media (max-width: 860px) {
   .burger { display: block; }
-  .nav-links { position: fixed; inset: 0; height: 100vh; height: 100dvh; background: rgba(20,13,11,.98); flex-direction: column; justify-content: center; gap: 26px; transform: translateY(-100%); visibility: hidden; transition: transform .55s var(--ease), visibility 0s .55s; z-index: -1; overflow-y: auto; }
-  .nav.solid { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(27, 19, 16, .97); }
+  .nav-links { display: none; position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; background: #140d0b; flex-direction: column; justify-content: center; align-items: center; gap: 26px; z-index: -1; overflow-y: auto; }
+  .nav.solid { backdrop-filter: none; -webkit-backdrop-filter: none; background: #1b1310; }
   .nav-links a { font-family: var(--serif); font-size: 2rem; letter-spacing: 0; font-weight: 500; }
   .nav-links a.btn { font-family: var(--sans); font-size: .85rem; margin-top: 10px; letter-spacing: .14em; }
-  .nav.open .nav-links { transform: none; visibility: visible; transition: transform .55s var(--ease), visibility 0s; }
-  .nav.open, .nav.open.solid { background: transparent; box-shadow: none; backdrop-filter: none; }
+  .nav.open .nav-links { display: flex; animation: navfade .35s var(--ease); }
+  @keyframes navfade { from { opacity: 0; } to { opacity: 1; } }
+  .nav.open, .nav.open.solid { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (max-width: 600px) {
   .wrap { width: calc(100% - 32px); }
