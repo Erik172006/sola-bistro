@@ -168,3 +168,15 @@ If the restaurant keeps **solabistrostpete.com**:
 - If Supabase can't be reached, the website shows the built-in menu automatically, so it never goes blank.
 - Reservations sent through the form are **requests**. Staff confirm them by phone or email.
 - Changing the starter content in `assets/js/data.js`? Run `node tools/make-setup.js` to rebuild `supabase/setup.sql`. Only needed for a brand-new database.
+
+---
+
+## Optional: automatic confirmation emails
+
+When staff press **Confirm** on a reservation, the guest gets an email. Free, using Brevo (300 emails/day) and a Supabase Edge Function.
+
+1. Create a free account at **brevo.com**. Under **Senders, Domains & Dedicated IPs → Senders**, add and verify your sender address (e.g. Wine@SolaBistroStPete.com).
+2. In Brevo open **SMTP & API → API Keys → Generate a new API key** and copy it.
+3. In Supabase run `supabase/fix-permissions.sql` once (adds the email column and permissions).
+4. Supabase → **Edge Functions → Deploy a new function → Via Editor**. Name it `send-confirmation`, paste the code from `supabase/functions/send-confirmation/index.ts`, and **Deploy**.
+5. Supabase → **Edge Functions → Secrets** → add `BREVO_API_KEY` (your key) and `SENDER_EMAIL` (the verified address).

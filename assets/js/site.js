@@ -276,9 +276,9 @@
       e.preventDefault(); msg.className = "form-msg"; msg.textContent = "";
       let bad = false;
       [f.name, f.phone, f.res_date].forEach((el) => { const v = el.value.trim(); const ok = v && (el !== f.phone || v.replace(/\D/g, "").length >= 7); el.classList.toggle("invalid", !ok); if (!ok) bad = true; });
-      if (f.email.value && !/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.classList.add("invalid"); bad = true; } else f.email.classList.remove("invalid");
+      if (!/^\S+@\S+\.\S+$/.test(f.email.value.trim())) { f.email.classList.add("invalid"); bad = true; } else f.email.classList.remove("invalid");
       if (new Date(f.res_date.value + "T00:00").getDay() === 0) { msg.className = "form-msg err"; msg.textContent = "We're closed on Sundays — please choose another day."; return; }
-      if (bad) { msg.className = "form-msg err"; msg.textContent = "Please fill in your name, a valid phone number and a date."; return; }
+      if (bad) { msg.className = "form-msg err"; msg.textContent = "Please fill in your name, a valid phone number, your email and a date."; return; }
       const data = { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), res_date: f.res_date.value, res_time: f.res_time.value, guests: +f.guests.value, notes: f.notes.value.trim() };
       if (!LIVE) {
         const body = `Reservation request%0A%0AName: ${data.name}%0APhone: ${data.phone}%0ADate: ${data.res_date} at ${data.res_time}%0AGuests: ${data.guests}%0ANotes: ${data.notes}`;

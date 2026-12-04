@@ -266,6 +266,14 @@
   };
 
   /* ---------- Reservations ---------- */
+  async function emailGuest(r) {
+    if (!r.email) { toast("Confirmed. This guest left no email, so please call them.", false); return; }
+    const { error } = await sb.functions.invoke("send-confirmation", { body: { id: r.id } });
+    if (!error) { toast(`Confirmed and email sent to ${r.email} ✓`); return; }
+    let why = error.message || "unknown error";
+    try { const j = await error.context.json(); if (j && j.error) why = j.error; } catch {}
+    toast(`Confirmed, but the email was NOT sent: ${why}`, true);
+  }
   let resFilter = "upcoming";
   VIEWS.reservations = async (v) => {
     const t = todayISO();
@@ -281,12 +289,13 @@
         <div class="row-item res-card">
           <div class="res-when"><b>${new Date(r.res_date + "T00:00").getDate()}</b><span>${fmtDate(r.res_date, { weekday: "short", month: "short" })}</span></div>
           <div class="row-main">
-            <div class="row-title">${esc(r.name)} <span class="pill ${r.status}">${r.status}</span></div>
+            <div class="row-title">${esc(r.name)} <span class="pill ${r.status}">${r.status}</span>${r.notified_at ? ` <span class="pill done" title="Confirmation email sent">emailed ✓</span>` : ""}</div>
             <div class="row-sub">${esc(r.res_time)} · ${r.guests} ${r.guests === 1 ? "guest" : "guests"} · <a href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}">${esc(r.phone)}</a>${r.email ? ` · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ""}</div>
             ${r.notes ? `<div class="res-notes">${esc(r.notes)}</div>` : ""}
           </div>
           <div class="row-acts">
-            ${r.status !== "confirmed" ? `<button class="btn sm" data-s="confirmed" data-i="${i}">✓ Confirm</button>` : ""}
+            ${r.status !== "confirmed" ? `<button class="btn sm" data-s="confirmed" data-i="${i}">✓ Confirm${r.email ? " + email" : ""}</button>` : ""}
+            ${r.status === "confirmed" && r.email ? `<button class="btn sm" data-mail="${i}">${r.notified_at ? "✉ Resend email" : "✉ Send email"}</button>` : ""}
             ${r.status !== "declined" ? `<button class="btn sm" data-s="declined" data-i="${i}">Decline</button>` : ""}
             ${r.status !== "done" ? `<button class="btn sm" data-s="done" data-i="${i}">Done</button>` : ""}
             ${isManager() ? `<button class="btn sm danger" data-del="${i}">Delete</button>` : ""}
@@ -296,7 +305,13 @@
     $("#seg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; resFilter = b.dataset.f; route(); };
     $("#rl").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.s) { const r = rows[b.dataset.i]; await q(sb.from("reservations").update({ status: b.dataset.s }).eq("id", r.id)); toast(`Marked as ${b.dataset.s}`); refreshBadge(); route(); }
+      if (b.dataset.s) {
+        const r = rows[b.dataset.i];
+        await q(sb.from("reservations").update({ status: b.dataset.s }).eq("id", r.id));
+        if (b.dataset.s === "confirmed") await emailGuest(r); else toast(`Marked as ${b.dataset.s}`);
+        refreshBadge(); route();
+      }
+      if (b.dataset.mail) { await emailGuest(rows[b.dataset.mail]); route(); }
       if (b.dataset.del) { const r = rows[b.dataset.del]; if (!(await confirmBox(`Delete the reservation for ${r.name}?`))) return; await q(sb.from("reservations").delete().eq("id", r.id)); toast("Deleted"); refreshBadge(); route(); }
     };
   };

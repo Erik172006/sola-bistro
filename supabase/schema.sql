@@ -74,8 +74,10 @@ create table if not exists public.reservations (
   guests     int  not null check (guests between 1 and 30),
   notes      text not null default '' check (char_length(notes) <= 1000),
   status     text not null default 'new' check (status in ('new','confirmed','declined','done')),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  notified_at timestamptz
 );
+alter table public.reservations add column if not exists notified_at timestamptz;
 
 create table if not exists public.subscribers (
   id         bigint generated always as identity primary key,
@@ -277,6 +279,15 @@ grant execute on function public.create_invite(text,text,int,text) to authentica
 grant execute on function public.accept_invite(text,text)          to authenticated;
 grant execute on function public.invite_info(text)                 to anon, authenticated;
 grant execute on function public.setup_needed()                    to anon, authenticated;
+
+-- ---------- Table permissions (needed on newer Supabase projects) ------
+-- Row-level security above still decides who can do what.
+grant usage on schema public to anon, authenticated;
+grant select on public.settings, public.slides, public.menu_categories, public.menu_items,
+               public.events, public.gallery to anon, authenticated;
+grant insert on public.reservations, public.subscribers to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
 
 -- ---------- Image storage (free 1 GB) --------------------------------
 
