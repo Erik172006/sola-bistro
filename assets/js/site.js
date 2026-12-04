@@ -82,6 +82,7 @@
 
     const socials = [["Facebook", S.facebook_url], ["TripAdvisor", S.tripadvisor_url], ["Instagram", S.instagram_url]].filter((x) => x[1]);
     $("#socials").innerHTML = socials.map(([n, u]) => `<a class="social" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${n} ↗</a>`).join("");
+    $("#footSocials").innerHTML = $("#socials").innerHTML;
 
     const words = ["Bistro", "Wine Bar", "Live Music", "Patio Dining", "House-made Burrata", "Cheese & Charcuterie", "St. Pete Beach"];
     const one = words.map((w) => `<span>${esc(w)}</span>`).join("");

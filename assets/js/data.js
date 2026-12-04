@@ -32,7 +32,7 @@ window.SOLA_DEFAULT = {
     facebook_url: "https://www.facebook.com/solastpete/",
     tripadvisor_url:
       "https://www.tripadvisor.com/Restaurant_Review-g34606-d9748655-Reviews-Sola_Bistro_Wine_Bar-St_Pete_Beach_Florida.html",
-    instagram_url: "",
+    instagram_url: "https://www.instagram.com/solastpete/",
     award: "TripAdvisor Certificate of Excellence",
     menu_notes:
       "A 20% gratuity may be added to parties of 6 or more.\n$10 sharing charge.\nChildren's menu available.",
