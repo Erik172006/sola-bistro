@@ -37,8 +37,9 @@
     // ----- what are we doing? -----
     let role = "owner", lockedEmail = "";
     if (setup) {
-      const { data } = await sb.rpc("setup_needed");
-      if (data !== true) return fail("Setup is already done", "The owner account already exists. Ask the owner for an invite link.");
+      const { data, error } = await sb.rpc("setup_needed");
+      if (error) return fail("Can't check the database", "Supabase answered: " + (error.message || JSON.stringify(error)) + ". Check that you ran supabase/setup.sql in the Supabase SQL Editor, and that assets/js/config.js has your Project URL and the anon key (the long key starting with eyJ).");
+      if (data !== true) return fail("Setup is already done", "An owner account already exists in this database. If it is yours, go to staff login and use “Forgot password?”. Otherwise ask the owner for an invite link.");
     } else if (token) {
       const { data, error } = await sb.rpc("invite_info", { p_token: token });
       if (error) return fail("Something went wrong", nice(error));
