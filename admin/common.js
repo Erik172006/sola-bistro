@@ -25,6 +25,8 @@ window.SolaAdmin = (() => {
     if (/Email not confirmed/i.test(m)) return "Please confirm your email first (check your inbox), then log in.";
     if (/User already registered/i.test(m)) return "This email already has an account — use “I already have an account” below.";
     if (/Password should be/i.test(m)) return "Password must be at least 6 characters.";
+    const pd = m.match(/permission denied for (?:table|schema|sequence|function) (\w+)/i);
+    if (pd) return `The database blocks access to “${pd[1]}”. Run supabase/fix-permissions.sql once in the Supabase SQL Editor, then reload.`;
     if (/row-level security|permission denied/i.test(m)) return "You don't have permission to do that.";
     if (/rate limit/i.test(m)) return "Too many attempts. Please wait a minute and try again.";
     return m;

@@ -113,15 +113,17 @@
     ].map(([n, t, b]) => `<article class="exp-card"><span>${n}</span><h3>${esc(t)}</h3><p>${esc(b)}</p></article>`).join("");
 
     // FAQ
+    const feat = (S.features || "") + " " + (S.menu_notes || "");
+    const perks = [/outdoor|patio/i.test(feat) && "outdoor seating", /music/i.test(feat) && "live music"].filter(Boolean);
     const faq = [
-      ["Do I need a reservation?", S.reservation_note || "Reservations are recommended. Call us or send a request online."],
+      ["Do I need a reservation?", "Reservations are recommended. " + (S.reservation_note || "Call us or send a request online.")],
       ["What are your hours?", hl.join(" · ")],
-      ["Do you have a children's menu?", "Yes. High chairs and a children's menu are available."],
-      ["Do you have vegetarian or vegan options?", "Yes. Look for the vegetarian and vegan labels on the menu, and ask your server about changes."],
-      ["Is there outdoor seating and live music?", "Yes. We have outdoor seating and live music on select nights. Call or follow us on Facebook for the lineup."],
+      /child|kid|high chair/i.test(feat) && ["Do you have a children's menu?", "Yes. High chairs and a children's menu are available."],
+      ["Do you have vegetarian or vegan options?", "Look for the vegetarian and vegan labels on the menu, and ask your server about changes."],
+      perks.length && [`Do you have ${perks.join(" and ")}?`, `Yes, we have ${perks.join(" and ")}. See the Events section or call us for details.`],
       ["Are there any extra charges for groups?", lines(S.menu_notes).filter((n) => !/children/i.test(n)).join(" ") || "Please call us for large parties."],
-      ["Can you host a private party?", "Yes. We host birthdays, rehearsal dinners and group dinners. Call " + S.phone + " to plan your menu."],
-    ].filter((x) => x[1]);
+      S.phone && ["Can you host a private party?", "Yes. We host birthdays, rehearsal dinners and group dinners. Call " + S.phone + " to plan your menu."],
+    ].filter((x) => x && x[1]);
     $("#faqList").innerHTML = faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
   }
 
@@ -264,8 +266,22 @@
   }
 
   /* ---------------- Forms ---------------- */
+  const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  // Which weekdays does the "hours" text say are closed? e.g. "Sunday: Closed", "Mon – Tue: Closed"
+  function closedDays(hours) {
+    const set = new Set(), idx = (w) => DAY_NAMES.findIndex((d) => d.slice(0, 3).toLowerCase() === String(w).slice(0, 3).toLowerCase());
+    lines(hours).forEach((l) => {
+      const m = l.match(/^([A-Za-z]+)\s*(?:[–—-]|to)?\s*([A-Za-z]+)?\s*:\s*(.*)$/);
+      if (!m || !/closed/i.test(m[3])) return;
+      const a = idx(m[1]), b = m[2] ? idx(m[2]) : a;
+      if (a < 0 || b < 0) return;
+      for (let d = a; ; d = (d + 1) % 7) { set.add(d); if (d === b) break; }
+    });
+    return set;
+  }
+
   function setupForms(S) {
-    const f = $("#resForm"), msg = $("#resMsg");
+    const f = $("#resForm"), msg = $("#resMsg"), closed = closedDays(S.hours);
     const date = f.res_date; const t = new Date(); const iso = (d) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     date.min = iso(t); date.value = iso(t);
     const times = []; for (let h = 17; h <= 21; h++) for (const m of ["00", "30"]) { if (h === 21 && m === "30") continue; const hh = h > 12 ? h - 12 : h; times.push(`${hh}:${m} PM`); }
@@ -277,7 +293,8 @@
       let bad = false;
       [f.name, f.phone, f.res_date].forEach((el) => { const v = el.value.trim(); const ok = v && (el !== f.phone || v.replace(/\D/g, "").length >= 7); el.classList.toggle("invalid", !ok); if (!ok) bad = true; });
       if (!/^\S+@\S+\.\S+$/.test(f.email.value.trim())) { f.email.classList.add("invalid"); bad = true; } else f.email.classList.remove("invalid");
-      if (new Date(f.res_date.value + "T00:00").getDay() === 0) { msg.className = "form-msg err"; msg.textContent = "We're closed on Sundays — please choose another day."; return; }
+      const dow = new Date(f.res_date.value + "T00:00").getDay();
+      if (closed.has(dow)) { msg.className = "form-msg err"; msg.textContent = `We're closed on ${DAY_NAMES[dow]}s — please choose another day.`; return; }
       if (bad) { msg.className = "form-msg err"; msg.textContent = "Please fill in your name, a valid phone number, your email and a date."; return; }
       const data = { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), res_date: f.res_date.value, res_time: f.res_time.value, guests: +f.guests.value, notes: f.notes.value.trim() };
       if (!LIVE) {
@@ -318,6 +335,7 @@
       if (r.bottom > 0 && r.top < innerHeight) band.style.transform = `translateY(${(r.top - innerHeight / 2) * -0.12}px)`;
     };
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    matchMedia("(min-width: 861px)").addEventListener("change", (e) => { if (e.matches) { nav.classList.remove("open"); burger.setAttribute("aria-expanded", false); document.body.style.overflow = ""; } });
     burger.onclick = () => { const o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); document.body.style.overflow = o ? "hidden" : ""; };
     $("#navLinks").addEventListener("click", (e) => { if (e.target.closest("a")) { nav.classList.remove("open"); burger.setAttribute("aria-expanded", false); document.body.style.overflow = ""; } });
     $("#year").textContent = new Date().getFullYear();

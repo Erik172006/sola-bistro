@@ -268,10 +268,13 @@
   /* ---------- Reservations ---------- */
   async function emailGuest(r) {
     if (!r.email) { toast("Confirmed. This guest left no email, so please call them.", false); return; }
-    const { error } = await sb.functions.invoke("send-confirmation", { body: { id: r.id } });
+    let error;
+    try { ({ error } = await sb.functions.invoke("send-confirmation", { body: { id: r.id } })); } catch (e) { error = e; }
     if (!error) { toast(`Confirmed and email sent to ${r.email} ✓`); return; }
     let why = error.message || "unknown error";
     try { const j = await error.context.json(); if (j && j.error) why = j.error; } catch {}
+    if (/Failed to send a request|Failed to fetch|NetworkError/i.test(why)) why = "the email function can't be reached. Check that send-confirmation is deployed in Supabase.";
+    if (/not found|404/i.test(why) && !/Reservation/.test(why)) why = "the email function was not found. Deploy send-confirmation in Supabase (Edge Functions).";
     toast(`Confirmed, but the email was NOT sent: ${why}`, true);
   }
   let resFilter = "upcoming";
@@ -305,14 +308,16 @@
     $("#seg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; resFilter = b.dataset.f; route(); };
     $("#rl").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.s) {
-        const r = rows[b.dataset.i];
-        await q(sb.from("reservations").update({ status: b.dataset.s }).eq("id", r.id));
-        if (b.dataset.s === "confirmed") await emailGuest(r); else toast(`Marked as ${b.dataset.s}`);
-        refreshBadge(); route();
-      }
-      if (b.dataset.mail) { await emailGuest(rows[b.dataset.mail]); route(); }
-      if (b.dataset.del) { const r = rows[b.dataset.del]; if (!(await confirmBox(`Delete the reservation for ${r.name}?`))) return; await q(sb.from("reservations").delete().eq("id", r.id)); toast("Deleted"); refreshBadge(); route(); }
+      try {
+        if (b.dataset.s) {
+          const r = rows[b.dataset.i];
+          await q(sb.from("reservations").update({ status: b.dataset.s }).eq("id", r.id));
+          if (b.dataset.s === "confirmed") await emailGuest(r); else toast(`Marked as ${b.dataset.s}`);
+          refreshBadge(); route();
+        }
+        if (b.dataset.mail) { await emailGuest(rows[b.dataset.mail]); route(); }
+        if (b.dataset.del) { const r = rows[b.dataset.del]; if (!(await confirmBox(`Delete the reservation for ${r.name}?`))) return; await q(sb.from("reservations").delete().eq("id", r.id)); toast("Deleted"); refreshBadge(); route(); }
+      } catch (err) { console.error(err); toast(nice(err), true); }
     };
   };
 
